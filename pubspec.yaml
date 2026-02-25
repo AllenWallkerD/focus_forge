@@ -1,0 +1,64 @@
+name: focus_forge
+description: "Build your city. One focus session at a time."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # State Management
+  flutter_riverpod: ^3.2.1
+
+  # Navigation
+  go_router: ^17.1.0
+
+  # Backend
+  supabase_flutter: ^2.12.0
+
+  # Local Database (offline-first)
+  drift: ^2.16.0
+  sqlite3_flutter_libs: ^0.5.0
+  path_provider: ^2.1.0
+  path: ^1.9.0
+
+  # Fonts
+  google_fonts: ^8.0.2
+
+  # Audio
+  audioplayers: ^6.1.0
+
+  # Notifications & Timezone
+  flutter_local_notifications: ^19.0.0
+  timezone: ^0.10.0
+  pixelarticons: ^0.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+  # Drift code generation
+  drift_dev: ^2.16.0
+  build_runner: ^2.4.0
+
+  # Drift testing (native SQLite for in-memory DBs)
+  sqlite3: ^2.4.0
+
+  # Sprite generation
+  image: ^4.5.2
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/sounds/
+    - assets/sprites/buildings/
+    - assets/sprites/tiles/
+    - assets/sprites/decorations/
+    - assets/sprites/infrastructure/
+    - assets/sprites/citizens/
