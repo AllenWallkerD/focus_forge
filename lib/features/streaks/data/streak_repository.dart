@@ -25,19 +25,15 @@ class StreakRepository {
         return const StreakState(isLoading: false);
       }
 
+      final lastFocusDate = _parseDate(data['last_focus_date']);
+
       final state = StreakState(
         currentStreak: data['current_streak'] ?? 0,
         longestStreak: data['longest_streak'] ?? 0,
-        lastFocusDate: data['last_focus_date'] != null
-            ? DateTime.tryParse(data['last_focus_date'])
-            : null,
+        lastFocusDate: lastFocusDate,
         streakShields: data['streak_shields'] ?? 0,
         isLoading: false,
-        isActive: _isStreakActive(
-          data['last_focus_date'] != null
-              ? DateTime.tryParse(data['last_focus_date'])
-              : null,
-        ),
+        isActive: _isStreakActive(lastFocusDate),
       );
 
       // Cache locally
@@ -81,9 +77,7 @@ class StreakRepository {
 
       if (data == null) return const StreakState(isLoading: false);
 
-      final lastDate = data['last_focus_date'] != null
-          ? DateTime.tryParse(data['last_focus_date'])
-          : null;
+      final lastDate = _parseDate(data['last_focus_date']);
       final today = DateTime.now();
       final todayDate = DateTime(today.year, today.month, today.day);
 
@@ -163,6 +157,15 @@ class StreakRepository {
       // Return current cached state
       return _loadFromCache(userId);
     }
+  }
+
+  DateTime? _parseDate(String? raw) {
+    if (raw == null) return null;
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) {
+      AppLogger.warning('Invalid date from server', 'Could not parse: $raw');
+    }
+    return parsed;
   }
 
   bool _isStreakActive(DateTime? lastFocusDate) {

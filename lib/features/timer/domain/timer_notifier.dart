@@ -247,6 +247,9 @@ class TimerNotifier extends Notifier<TimerState> {
     final userId = SupabaseService.client.auth.currentUser?.id;
     if (userId == null) return;
 
+    // Capture before any async gap — stop() or _onComplete() may null it.
+    final startedAt = _sessionStartedAt ?? DateTime.now();
+
     final timerRepo = ref.read(timerRepositoryProvider);
     final cityRepo = ref.read(cityRepositoryProvider);
     final notifier = ref.read(appNotificationProvider.notifier);
@@ -273,7 +276,7 @@ class TimerNotifier extends Notifier<TimerState> {
       durationMinutes: state.durationMinutes,
       xpEarned: xp,
       buildingRewarded: building,
-      startedAt: _sessionStartedAt ?? DateTime.now(),
+      startedAt: startedAt,
     );
 
     if (remoteSaved) {

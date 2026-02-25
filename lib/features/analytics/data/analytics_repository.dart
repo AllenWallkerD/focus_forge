@@ -25,14 +25,14 @@ class AnalyticsRepository {
 
       return (data as List).map((row) {
         return SessionRecord(
-          id: row['id'],
-          type: row['type'],
-          durationMinutes: row['duration_minutes'],
+          id: row['id'] ?? '',
+          type: row['type'] ?? 'pomodoro',
+          durationMinutes: row['duration_minutes'] ?? 0,
           xpEarned: row['xp_earned'] ?? 0,
           buildingRewarded: row['building_rewarded'],
-          startedAt: DateTime.parse(row['started_at']),
+          startedAt: DateTime.tryParse(row['started_at'] ?? '') ?? DateTime.now(),
           completedAt: row['completed_at'] != null
-              ? DateTime.parse(row['completed_at'])
+              ? DateTime.tryParse(row['completed_at'])
               : null,
         );
       }).toList();

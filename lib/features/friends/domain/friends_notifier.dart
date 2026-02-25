@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/utils/app_logger.dart';
 import '../data/friends_repository.dart';
 import '../../../shared/providers/app_notification_provider.dart';
 import '../../../services/supabase_service.dart';
@@ -31,7 +32,8 @@ class FriendsNotifier extends Notifier<FriendsState> {
             .toList(),
         isLoading: false,
       );
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to load friends', e, stack);
       state = state.copyWith(
         isLoading: false,
         error: 'Could not load friends.',

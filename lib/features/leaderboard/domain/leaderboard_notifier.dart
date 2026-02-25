@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/utils/app_logger.dart';
 import '../data/leaderboard_repository.dart';
 import 'leaderboard_state.dart';
 
@@ -15,7 +16,8 @@ class LeaderboardNotifier extends Notifier<LeaderboardState> {
     try {
       final entries = await repo.loadLeaderboard();
       state = state.copyWith(entries: entries, isLoading: false);
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to load leaderboard', e, stack);
       state = state.copyWith(
         isLoading: false,
         error: 'Could not load leaderboard.',

@@ -60,7 +60,7 @@ class CityState {
 class CityNotifier extends Notifier<CityState> {
   @override
   CityState build() {
-    ref.watch(sessionCompletedProvider);
+    ref.listen(sessionCompletedProvider, (_, __) => _loadCity());
     _loadCity();
     return const CityState();
   }

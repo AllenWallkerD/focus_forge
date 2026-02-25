@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/utils/app_logger.dart';
 
 class SpriteSheet {
   final Map<String, ui.Image> buildings;
@@ -92,11 +93,11 @@ class SpriteService {
 
     final results = <String, ui.Image>{};
     await Future.wait(
-      futures.entries.map((e) async {
+      futures.entries.map((entry) async {
         try {
-          results[e.key] = await e.value;
-        } catch (_) {
-          // Skip missing sprites (e.g. citizen sprites not yet generated)
+          results[entry.key] = await entry.value;
+        } catch (e) {
+          AppLogger.warning('Sprite load failed: ${entry.key}', e);
         }
       }),
     );

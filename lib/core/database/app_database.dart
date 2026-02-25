@@ -91,7 +91,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   // Schema history:
   // v1: CachedSessions, CachedCities, CachedBuildings
@@ -99,6 +99,7 @@ class AppDatabase extends _$AppDatabase {
   // v3: Added CachedBuildings.level, CachedBuildings.upgradedAt
   // v4: Added CachedBuildings.pendingMove
   // v5: Added CachedQuests table
+  // v6: Added indexes on userId, cityId, synced columns
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -121,10 +122,47 @@ class AppDatabase extends _$AppDatabase {
           if (from < 5) {
             await m.createTable(cachedQuests);
           }
+          // v5 → v6: added indexes for frequent queries
+          if (from < 6) {
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON cached_sessions(user_id);',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_sessions_synced ON cached_sessions(synced);',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_cities_user_id ON cached_cities(user_id);',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_buildings_city_id ON cached_buildings(city_id);',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_quests_user_id ON cached_quests(user_id);',
+            );
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA journal_mode=WAL;');
           await customStatement('PRAGMA foreign_keys=ON;');
+
+          // Ensure indexes exist (idempotent for fresh installs)
+          if (details.wasCreated) {
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON cached_sessions(user_id);',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_sessions_synced ON cached_sessions(synced);',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_cities_user_id ON cached_cities(user_id);',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_buildings_city_id ON cached_buildings(city_id);',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_quests_user_id ON cached_quests(user_id);',
+            );
+          }
         },
       );
 
@@ -193,7 +231,7 @@ LazyDatabase _openConnection() {
       if (kDebugMode) {
         final result = db.select('PRAGMA user_version;');
         final storedVersion = result.first.values.first as int;
-        if (storedVersion > 5) {
+        if (storedVersion > 6) {
           // Schema downgraded during dev — wipe and recreate.
           for (final table in db.select(
             "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';",

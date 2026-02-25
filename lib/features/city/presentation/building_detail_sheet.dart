@@ -34,10 +34,9 @@ class _BuildingDetailSheet extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     // Find the latest version of this building from city state
-    final current = city.buildings.cast<BuildingData?>().firstWhere(
-          (b) => b?.id == building.id,
-          orElse: () => building,
-        ) ?? building;
+    final current = city.buildings
+        .where((b) => b.id == building.id)
+        .firstOrNull ?? building;
 
     final visual = BuildingData.getVisual(current.type);
     final isMaxLevel = current.level >= CityConstants.maxBuildingLevel;

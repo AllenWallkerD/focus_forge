@@ -60,11 +60,10 @@ class QuestState {
 class QuestNotifier extends Notifier<QuestState> {
   @override
   QuestState build() {
-    // Watch cityProvider so quests auto-evaluate when city changes
-    final city = ref.watch(cityProvider);
-    if (!city.isLoading) {
-      _loadAndEvaluate();
-    }
+    ref.listen(cityProvider, (_, city) {
+      if (!city.isLoading) _loadAndEvaluate();
+    });
+    _loadAndEvaluate();
     return const QuestState();
   }
 
@@ -102,10 +101,9 @@ class QuestNotifier extends Notifier<QuestState> {
           continue;
         }
 
-        final quest = CityQuest.all.cast<CityQuest?>().firstWhere(
-              (q) => q?.id == p.questId,
-              orElse: () => null,
-            );
+        final quest = CityQuest.all
+            .where((q) => q.id == p.questId)
+            .firstOrNull;
 
         if (quest != null && quest.isComplete(city)) {
           updated.add(QuestProgress(
@@ -149,10 +147,9 @@ class QuestNotifier extends Notifier<QuestState> {
       return false;
     }
 
-    final quest = CityQuest.all.cast<CityQuest?>().firstWhere(
-          (q) => q?.id == questId,
-          orElse: () => null,
-        );
+    final quest = CityQuest.all
+        .where((q) => q.id == questId)
+        .firstOrNull;
     if (quest == null) return false;
 
     try {

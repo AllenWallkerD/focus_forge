@@ -23,6 +23,15 @@ class CityConstants {
     'castle',
   ];
 
+  // ── Viewport / zoom ──
+
+  static const double canvasSize = 1200.0;
+  static const double maxScale = 5.0;
+  static const double defaultMinScale = 0.7;
+  static const double initialScaleBoost = 1.15;
+  static const double zoomInFactor = 1.4;
+  static const double zoomOutFactor = 0.7;
+
   // Decay rates (health lost per inactive day — for future use)
   static const double decayDay1 = 0.05;
   static const double decayDay2 = 0.15;

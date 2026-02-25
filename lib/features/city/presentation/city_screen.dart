@@ -30,9 +30,8 @@ class CityScreen extends ConsumerStatefulWidget {
 
 class _CityScreenState extends ConsumerState<CityScreen>
     with SingleTickerProviderStateMixin {
-  /// Larger virtual canvas for crisper rendering when zoomed in.
-  static const _canvasSize = 1200.0;
-  static const _maxScale = 5.0;
+  static const _canvasSize = CityConstants.canvasSize;
+  static const _maxScale = CityConstants.maxScale;
 
   String? _selectedBuildingId;
   final TransformationController _transformController =
@@ -49,7 +48,7 @@ class _CityScreenState extends ConsumerState<CityScreen>
   bool _initialLoadDone = false;
 
   /// Minimum zoom scale — computed from viewport so the grid always covers it.
-  double _minScale = 0.7;
+  double _minScale = CityConstants.defaultMinScale;
 
   @override
   void initState() {
@@ -82,7 +81,7 @@ class _CityScreenState extends ConsumerState<CityScreen>
         (max(viewSize.width, viewSize.height) / _canvasSize).clamp(0.5, 1.5);
 
     // Start slightly zoomed in from minimum for a comfortable view.
-    final initialScale = (_minScale * 1.15).clamp(_minScale, _maxScale);
+    final initialScale = (_minScale * CityConstants.initialScaleBoost).clamp(_minScale, _maxScale);
     final tx = (viewSize.width - _canvasSize * initialScale) / 2;
     final ty = (viewSize.height - _canvasSize * initialScale) / 2;
 
@@ -479,12 +478,12 @@ class _CityScreenState extends ConsumerState<CityScreen>
                   if (!editState.isEditing) const SizedBox(height: 8),
                   _MapButton(
                     icon: Pixel.plus,
-                    onTap: () => _zoomBy(1.4),
+                    onTap: () => _zoomBy(CityConstants.zoomInFactor),
                   ),
                   const SizedBox(height: 8),
                   _MapButton(
                     icon: Pixel.minus,
-                    onTap: () => _zoomBy(0.7),
+                    onTap: () => _zoomBy(CityConstants.zoomOutFactor),
                   ),
                 ],
               ),

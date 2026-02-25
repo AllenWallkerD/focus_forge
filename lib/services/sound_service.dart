@@ -104,7 +104,9 @@ class SoundService {
   Future<void> stopAmbientRain() async {
     try {
       await _ambientRain.stop();
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning('Stop ambient rain failed', e, stack);
+    }
   }
 
   void dispose() {

@@ -20,10 +20,9 @@ class BuildingUpgradeNotifier extends Notifier<AsyncValue<void>> {
     final city = ref.read(cityProvider);
 
     // Find the building
-    final building = city.buildings.cast<BuildingData?>().firstWhere(
-          (b) => b?.id == buildingId,
-          orElse: () => null,
-        );
+    final building = city.buildings
+        .where((b) => b.id == buildingId)
+        .firstOrNull;
     if (building == null) return false;
 
     // Check max level

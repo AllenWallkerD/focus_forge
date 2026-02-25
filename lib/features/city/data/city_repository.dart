@@ -6,6 +6,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../services/supabase_service.dart';
 import '../domain/building_data.dart';
+import '../domain/placement_validator.dart';
 
 class CityLoadResult {
   final String? cityId;
@@ -157,7 +158,7 @@ class CityRepository {
       return null; // Grid full
     }
 
-    final position = _findEmptySpot(occupied);
+    final position = PlacementValidator.findEmptySpot(occupied);
     if (position == null) return null;
 
     await _remote.from('buildings').insert({
@@ -288,67 +289,6 @@ class CityRepository {
     }
   }
 
-  /// Spiral outward from center to find the nearest valid cell.
-  /// A cell is valid if placing there gives it AND each existing cardinal
-  /// neighbor at most [maxCardinalNeighbors] cardinal building neighbors.
-  /// This prevents buildings from visually blocking each other.
-  /// Returns null if no valid position exists.
-  static (int, int)? _findEmptySpot(Set<String> occupied) {
-    const gridSize = CityConstants.gridSize;
-    const center = gridSize ~/ 2;
-
-    for (int r = 0; r < gridSize; r++) {
-      for (int dx = -r; dx <= r; dx++) {
-        for (int dy = -r; dy <= r; dy++) {
-          if (r > 0 && dx.abs() != r && dy.abs() != r) continue;
-
-          final x = center + dx;
-          final y = center + dy;
-
-          if (x >= 0 && x < gridSize && y >= 0 && y < gridSize) {
-            if (!occupied.contains('$x,$y') &&
-                _isValidPlacement(x, y, occupied)) {
-              return (x, y);
-            }
-          }
-        }
-      }
-    }
-
-    return null; // No valid position
-  }
-
-  static const _cardinalDirs = [(1, 0), (-1, 0), (0, 1), (0, -1)];
-
-  /// Check that placing a building at (x, y) won't give it or any
-  /// existing cardinal neighbor more than 2 cardinal building neighbors.
-  static bool _isValidPlacement(int x, int y, Set<String> occupied) {
-    // Count how many cardinal neighbors the new building would have.
-    int newCount = 0;
-    for (final (dx, dy) in _cardinalDirs) {
-      if (occupied.contains('${x + dx},${y + dy}')) newCount++;
-    }
-    if (newCount > CityConstants.maxCardinalNeighbors) return false;
-
-    // Verify each existing cardinal neighbor won't exceed the limit.
-    for (final (dx, dy) in _cardinalDirs) {
-      final nx = x + dx;
-      final ny = y + dy;
-      if (!occupied.contains('$nx,$ny')) continue;
-
-      // Count current neighbors of (nx, ny) + the new building.
-      int count = 1; // the building we're about to place
-      for (final (dx2, dy2) in _cardinalDirs) {
-        final nnx = nx + dx2;
-        final nny = ny + dy2;
-        if (nnx == x && nny == y) continue; // already counted
-        if (occupied.contains('$nnx,$nny')) count++;
-      }
-      if (count > CityConstants.maxCardinalNeighbors) return false;
-    }
-
-    return true;
-  }
 }
 
 final cityRepositoryProvider = Provider<CityRepository>((ref) {
